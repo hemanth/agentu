@@ -60,6 +60,15 @@ if TYPE_CHECKING:
     from .runtime.durable import AgentLock
     from .runtime.redis_backend import RedisSessionStore
     from .runtime.tasks import TaskQueue, TaskStatus, TaskInfo
+    from .runtime.freehand import (
+        FreehandAgent,
+        FreehandConfig,
+        FreehandMeter,
+        FreehandTranscript,
+        FreehandResult,
+        freehand,
+        FREEHAND_SYSTEM_PROMPT,
+    )
     from .eval.eval import evaluate, EvalResult, FailedCase
     from .workflow.ralph import ralph, ralph_resume, RalphRunner, RalphConfig
     from .workflow.workflow import Step, SequentialStep, ParallelStep, WorkflowCheckpoint, resume_workflow
@@ -162,6 +171,13 @@ _LAZY_IMPORTS = {
     "CloudflareAgentApp": (".runtime.cloudflare", "CloudflareAgentApp"),
     "EdgeRequest": (".runtime.cloudflare", "EdgeRequest"),
     "EdgeResponse": (".runtime.cloudflare", "EdgeResponse"),
+    "FreehandAgent": (".runtime.freehand", "FreehandAgent"),
+    "FreehandConfig": (".runtime.freehand", "FreehandConfig"),
+    "FreehandMeter": (".runtime.freehand", "FreehandMeter"),
+    "FreehandTranscript": (".runtime.freehand", "FreehandTranscript"),
+    "FreehandResult": (".runtime.freehand", "FreehandResult"),
+    "freehand": (".runtime.freehand", "freehand"),
+    "FREEHAND_SYSTEM_PROMPT": (".runtime.freehand", "FREEHAND_SYSTEM_PROMPT"),
     "InMemoryStorage": (".memory.storage", "InMemoryStorage"),
     # Eval
     "evaluate": (".eval.eval", "evaluate"),

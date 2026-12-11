@@ -56,14 +56,21 @@ class ClaudeDriver(BaseDriver):
                 continue
 
             if role == "tool":
-                claude_msgs.append({
-                    "role": "user",
-                    "content": [{
-                        "type": "tool_result",
-                        "tool_use_id": msg.get("tool_call_id", ""),
-                        "content": str(content),
-                    }],
-                })
+                tool_block = {
+                    "type": "tool_result",
+                    "tool_use_id": msg.get("tool_call_id", ""),
+                    "content": str(content),
+                }
+                if (
+                    claude_msgs
+                    and claude_msgs[-1]["role"] == "user"
+                    and isinstance(claude_msgs[-1]["content"], list)
+                    and claude_msgs[-1]["content"]
+                    and claude_msgs[-1]["content"][0].get("type") == "tool_result"
+                ):
+                    claude_msgs[-1]["content"].append(tool_block)
+                else:
+                    claude_msgs.append({"role": "user", "content": [tool_block]})
                 continue
 
             claude_role = "assistant" if role in ("assistant", "model") else "user"
@@ -165,13 +172,16 @@ class ClaudeDriver(BaseDriver):
         url = f"{self.api_base}/messages"
         sys_text, claude_msgs = self._convert_messages(messages)
 
+        model_name = self.model or "claude-3-7-sonnet-20250219"
         body: Dict[str, Any] = {
-            "model": self.model or "claude-3-7-sonnet-20250219",
+            "model": model_name,
             "messages": claude_msgs,
             "max_tokens": 4096,
-            "temperature": self.temperature,
             "stream": stream,
         }
+        # Claude 5.x / Fable models reject deprecated `temperature` parameter
+        if self.temperature is not None and not any(tok in model_name.lower() for tok in ("-5", "fable")):
+            body["temperature"] = self.temperature
         if sys_text:
             body["system"] = sys_text
         if tools:

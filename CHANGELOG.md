@@ -5,6 +5,22 @@ All notable changes to agentu will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-11
+
+### Added
+
+- **FreeHand Minimal Harness (`agentu.runtime.freehand`)**: Added `FreehandAgent`, `FreehandConfig`, `FreehandMeter`, `FreehandTranscript`, `FreehandResult`, `FREEHAND_SYSTEM_PROMPT`, and the one-line `freehand()` helper (inspired by Microsoft FreeHand, arXiv:2612.02442):
+  - ~175-word purely descriptive system prompt with zero workflow prescriptions.
+  - Single `bash(command, timeout)` interface with model-chosen per-command timeout (up to `max_timeout=1800s`) and automatic disk spill (`outputs/`) for oversized outputs.
+  - Self-editable `transcript.json` context with SHA-256 change detection and automatic rollback to `.state/transcript.last_good.json` on invalid JSON/schema edits.
+  - Live one-line `[meter]` footer appended after every tool turn (turn, context %, cumulative tokens, cost, elapsed time, and self-pruned token savings).
+- **Reproducible FreeHand Benchmark (`bench/eval_freehand.py`)**: Evaluates FreeHand vs a preset multi-tool harness across 4 real-execution tasks (`long_running_job`, `large_filing_parsing`, `batch_file_transform`, `context_self_pruning`), measuring `4/4` pass with `-73.1%` tool calls (`26 → 7`), `-96.6%` cumulative input tokens (`261,585 → 8,811`), and `-95.9%` cost (`$0.7953 → $0.0323`).
+
+### Fixed
+
+- **`ClaudeDriver` Claude 5.x & Parallel Tool Results**: Merged consecutive `role="tool"` messages into a single Anthropic `user` message with multiple `tool_result` blocks (fixing `400` errors on parallel tool calls) and omitted the deprecated `temperature` parameter on Claude 5.x / Fable models (`claude-sonnet-5-5`, etc.).
+- **`OllamaDriver` Native Tool Calling**: Passed `tools` into Ollama `/api/chat` requests and parsed returned `message.tool_calls` instead of returning `[]`, enabling `FreehandAgent` and tool-calling agents across all four drivers.
+
 ## [2.12.0] - 2026-11-24
 
 ### Added

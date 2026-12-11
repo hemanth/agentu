@@ -59,6 +59,8 @@ class OllamaDriver(BaseDriver):
                 "temperature": self.temperature,
             },
         }
+        if tools:
+            body["tools"] = tools
         if output_schema:
             body["format"] = "json"
 
@@ -74,11 +76,23 @@ class OllamaDriver(BaseDriver):
 
         msg = data.get("message", {})
         text = msg.get("content", "")
+        raw_tcs = msg.get("tool_calls") or []
+        tool_calls = []
+        for idx, tc in enumerate(raw_tcs):
+            fn = tc.get("function", tc) if isinstance(tc, dict) else {}
+            tool_calls.append({
+                "id": tc.get("id") or f"ollama_call_{idx}",
+                "type": "function",
+                "function": {
+                    "name": fn.get("name", ""),
+                    "arguments": fn.get("arguments", {}),
+                },
+            })
 
         return DriverResponse(
             text=text,
             raw=data,
-            tool_calls=[],
+            tool_calls=tool_calls,
             prompt_tokens=data.get("prompt_eval_count", 0),
             completion_tokens=data.get("eval_count", 0),
             model=data.get("model", self.model or ""),
